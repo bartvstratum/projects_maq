@@ -41,6 +41,7 @@ account = env['project']
 partition = env['partition']
 post_partition = env['post_partition']
 post_cpus = exp['post_cpus']
+post_mem = exp.get('post_mem')
 post_wc_time = exp['post_wc_time']
 lfs_c = env['lfs_c']
 lfs_s = env['lfs_s']
@@ -174,6 +175,8 @@ for i in range(args.start_time // time_chunk, n_chunks):
             f.write(f'#SBATCH --partition={post_partition}\n')
             f.write(f'#SBATCH --ntasks=1\n')
             f.write(f'#SBATCH --cpus-per-task={post_cpus}\n')
+            if post_mem is not None:
+                f.write(f'#SBATCH --mem={post_mem}\n')
             f.write(f'#SBATCH --time={post_wc_time}\n\n')
 
             f.write(f'source {env_setup}\n\n')

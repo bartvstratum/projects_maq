@@ -1,3 +1,5 @@
+import re
+
 import numpy as np
 
 from filesystem_backend import Local_backend, Rclone_backend
@@ -56,14 +58,14 @@ compute_env = dict(
         microhh_path = '/users/stratumv/meteo/models/microhh',
         microhh_bin = '/users/stratumv/meteo/models/microhh/build_spdp_cpumpi/microhh',
         env_setup = '/users/stratumv/setup_rcemip_ii.sh',
-        work_dir = f'/scratch/{lumi_project}/rcemip_ii',
+        work_dir = f'/scratch/{lumi_project}/rcemip_ii_from_crm',
         archive_dir = lumi_project.replace('project_', 'lumi-') + '-private:',
-        crm_init_file = None,
+        crm_init_file = '/users/stratumv/project_ext/rcemip_ii/data/SAM_CRM/MW_300dT2p5/SAM_CRM_MW_300dT2p5_tmean_50d_filtered.nc',
         backend = Rclone_backend,
         ),
     )
 
-env = compute_env['eddy']
+env = compute_env['lumi']
 
 
 """
@@ -86,7 +88,8 @@ grid_800 = dict(
     npy = 16,
     coarse_ratio_x = 4,
     coarse_ratio_y = 4,
-    time_chunk = 5*24*3600,
+    time_chunk = 1*24*3600,
+    #time_chunk = 5*24*3600,
     chunks_xy_c = dict(time=121, y=128, x=960),         # 59 MB/file, 2 files/var.
     chunks_xy = dict(time=120, y=256, x=384),           # 47 MB/file, 40 files/var.
     chunks_xz = dict(time=121, z=128, x=768),           # 47 MB/file, 10 files/var.
@@ -129,17 +132,23 @@ rcemip_ii_base = dict(
     ps = 101480,
     xsize = 6000_000,
     ysize = 400_000,
-    end_time = 150*24*3600,
-    wc_time = '48:00:00',
+    end_time = 10*24*3600,
+    #end_time = 150*24*3600,
+    #wc_time = '48:00:00',
+    wc_time = '24:00:00',
     post_cpus = 6,
+    post_mem = '12G',    # 2 GB/core * post_cpus: above this LUMI bills for memory.
     post_wc_time = '04:00:00',
     cleanup = True,
     start_xy_c = 0,
     start_xz = 0,
-    start_dump_c = 125*24*3600,
-    start_xy = 145*24*3600,
+    start_dump_c = 0,
+    start_xy = 0,
+    #start_dump_c = 125*24*3600,
+    #start_xy = 145*24*3600,
     restart_freq = 1*24*3600,
-    restart_archive = 25*24*3600,
+    restart_archive = 2*24*3600,
+    #restart_archive = 25*24*3600,
     iotimeprec = 1,
     sw_crm_init = False,
     )
@@ -147,7 +156,7 @@ rcemip_ii_base = dict(
 def rcemip_ii_exp(exp, grid):
     """
     Create names for:
-    - experiment (folder): e.g. `mw295dt2p5_800`
+    - experiment (folder + LUMI-O bucket): e.g. `mw295dt2p5-800`
     - queue: e.g. `r8e1` (needs to be short!)
     Returns single dict for experiment.
     """
@@ -155,7 +164,7 @@ def rcemip_ii_exp(exp, grid):
     short_name = exp['short_name']
     res = grid['res']
 
-    name = f'{name}_{res}'
+    name = f'{name}-{res}'
     short_name = f'r{res//100}{short_name}'
 
     return rcemip_ii_base | grid | exp | dict(name=name, short_name=short_name)
@@ -216,7 +225,7 @@ experiments = dict(
 
     # Mirjam's quick test setup.
     rcemip_c = dict(
-        name = 'rcemip_c',
+        name = 'rcemip-c',
         short_name = 'rcec',
         mean_sst = 300,
         delta_sst = -1,
@@ -286,3 +295,20 @@ experiments = dict(
         sw_crm_init = False,
         ),
     )
+
+
+def check_bucket_name(name):
+    """
+    Experiment names are used as bucket name on LUMI-O, where invalid names only
+    fail at the archive step, after the simulation has run. Use the portable subset
+    of the S3 rules: 3-63 characters; lowercase letters, digits and hyphens;
+    starting and ending with a letter or digit.
+    """
+    if not re.fullmatch(r'[a-z0-9][a-z0-9-]{1,61}[a-z0-9]', name):
+        raise ValueError(
+            f'Experiment name "{name}" is not a valid S3 bucket name: needs 3-63 characters; '
+            'lowercase letters, digits and hyphens; starting and ending with a letter or digit.')
+
+
+for exp in experiments.values():
+    check_bucket_name(exp['name'])

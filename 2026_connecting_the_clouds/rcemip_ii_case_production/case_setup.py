@@ -99,13 +99,17 @@ def interp_crm_field(field_crm, z_crm, x_norm_crm, z_les, x_norm_les):
     return field_les
 
 
-def save_field_3d(field_xz, jtot, path, float_type):
-    field_xz = field_xz.astype(float_type)
-
+def save_field_3d(field_xz, jtot, path, float_type, z=None, rnd_amp=None, rnd_z=None, rng=None):
+    """
+    Extrude x-z field in y, with optional uniform random noise of +/- `rnd_amp` below `rnd_z`.
+    """
     with open(path, 'wb') as f:
         for k in range(field_xz.shape[0]):
             for j in range(jtot):
-                field_xz[k,:].tofile(f)
+                row = field_xz[k,:]
+                if rnd_amp is not None and z[k] < rnd_z:
+                    row = row + rng.uniform(-rnd_amp, rnd_amp, row.size)
+                row.astype(float_type).tofile(f)
 
 
 def crm_init_input(crm_init_file, xsize, itot, jtot, z, work_dir, float_type=np.float32):
@@ -129,8 +133,10 @@ def crm_init_input(crm_init_file, xsize, itot, jtot, z, work_dir, float_type=np.
 
     crm.close()
 
-    save_field_3d(thl, jtot, f'{work_dir}/thl.0000000_3d', float_type)
-    save_field_3d(qt, jtot, f'{work_dir}/qt.0000000_3d', float_type)
+    # Random perturbations in lowest 500 m to break the y-homogeneity.
+    rng = np.random.default_rng(seed=1)
+    save_field_3d(thl, jtot, f'{work_dir}/thl.0000000_3d', float_type, z, rnd_amp=0.1, rnd_z=500., rng=rng)
+    save_field_3d(qt, jtot, f'{work_dir}/qt.0000000_3d', float_type, z, rnd_amp=1e-4, rnd_z=500., rng=rng)
     save_field_3d(u, jtot, f'{work_dir}/u.0000000_3d', float_type)
     save_field_3d(v, jtot, f'{work_dir}/v.0000000_3d', float_type)
     save_field_3d(w, jtot, f'{work_dir}/w.0000000_3d', float_type)
