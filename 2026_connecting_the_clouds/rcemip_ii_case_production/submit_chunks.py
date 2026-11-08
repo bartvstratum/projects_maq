@@ -1,10 +1,14 @@
 import os
+import re
+import sys
+import shutil
 import argparse
 import subprocess
 
 import numpy as np
 
 from definitions import experiments, env
+from expected_output import stats_filename
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -58,6 +62,64 @@ restart_file = f'{work_dir}/time.{args.start_time // 10**exp["iotimeprec"]:07d}'
 if args.start_time > 0 and not os.path.exists(restart_file):
     raise Exception(f'Restart file {restart_file} does not exist')
 
+
+def check_restart_leftovers():
+    """
+    On restart, find files in `work_dir` with a timestamp (7+ digit, dot-delimited
+    group, e.g. `thl.xy.000.0007200` or `rcemip_ii.default.0007200.nc`) newer than the
+    restart time. These are leftovers from a previous (failed) run, and are optionally
+    moved to `work_dir/backup_restart`.
+    """
+    time_pattern = re.compile(r'(?:^|\.)(\d{7,})(?=\.|$)')
+    start_file_time = args.start_time // 10**exp['iotimeprec']
+
+    # Files at exactly the restart time are restart files / output of the previous
+    # chunk, and must stay. Exception: the stats file of the new chunk, which is
+    # named after its start time (partial leftover from a failed attempt).
+    start_stats_file = stats_filename('rcemip_ii', start_file_time)
+
+    leftovers = []
+    for name in sorted(os.listdir(work_dir)):
+        if not os.path.isfile(os.path.join(work_dir, name)):
+            continue
+        times = time_pattern.findall(name)
+        if (times and int(times[-1]) > start_file_time) or name == start_stats_file:
+            leftovers.append(name)
+
+    if not leftovers:
+        return
+
+    backup_dir = os.path.join(work_dir, 'backup_restart')
+
+    print(f'Found {len(leftovers)} leftover file(s) from a previous run (timestamp > {start_file_time:07d}, or {start_stats_file}) in {work_dir}:')
+    for name in leftovers[:20]:
+        print(f'  {name}')
+    if len(leftovers) > 20:
+        print(f'  ... and {len(leftovers)-20} more')
+
+    while True:
+        answer = input(f'Move these files to {backup_dir}? [y]es / [n]o, continue / [a]bort: ').strip().lower()
+        if answer in ('y', 'n', 'a'):
+            break
+
+    if answer == 'a':
+        sys.exit('Aborted.')
+    if answer == 'n':
+        return
+
+    os.makedirs(backup_dir, exist_ok=True)
+    collisions = [name for name in leftovers if os.path.exists(os.path.join(backup_dir, name))]
+    if collisions:
+        raise Exception(f'{len(collisions)} file(s) already exist in {backup_dir} (e.g. {collisions[0]}), not overwriting.')
+
+    for name in leftovers:
+        shutil.move(os.path.join(work_dir, name), os.path.join(backup_dir, name))
+    print(f'Moved {len(leftovers)} file(s) to {backup_dir}')
+
+
+if args.start_time > 0:
+    check_restart_leftovers()
+
 crm_init_cmd = ''
 if exp['sw_crm_init']:
     for name in ['thl', 'qt', 'u', 'v', 'w']:
@@ -81,10 +143,10 @@ for i in range(args.start_time // time_chunk, n_chunks):
 
     run_name = f'{identifier}_r{i:02d}'
     post_name = f'{identifier}_p{i:02d}'
-    convert_cmd = f'python {script_dir}/convert_bin_to_zarr.py --exp={args.exp} --start_time={start_time} --end_time={end_time}\n'
-    archive_cmd = f'python {script_dir}/archive.py --exp={args.exp} --start_time={start_time} --end_time={end_time}\n'
-    validate_cmd = f'python {script_dir}/validate_integrity.py --exp={args.exp} --start_time={start_time} --end_time={end_time}\n'
-    cleanup_cmd = f'python {script_dir}/cleanup.py --exp={args.exp} --start_time={start_time} --end_time={end_time}\n'
+    convert_cmd = f'python -u {script_dir}/convert_bin_to_zarr.py --exp={args.exp} --start_time={start_time} --end_time={end_time}\n'
+    archive_cmd = f'python -u {script_dir}/archive.py --exp={args.exp} --start_time={start_time} --end_time={end_time}\n'
+    validate_cmd = f'python -u {script_dir}/validate_integrity.py --exp={args.exp} --start_time={start_time} --end_time={end_time}\n'
+    cleanup_cmd = f'python -u {script_dir}/cleanup.py --exp={args.exp} --start_time={start_time} --end_time={end_time}\n'
 
     def create_slurm_script():
         """
