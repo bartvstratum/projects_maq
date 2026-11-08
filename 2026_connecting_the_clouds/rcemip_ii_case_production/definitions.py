@@ -67,6 +67,16 @@ compute_env = dict(
 
 env = compute_env['lumi']
 
+"""
+Archive verification:
+- 'hash': compare hashes of local files against the archive (`rclone check`); nothing is copied back.
+- 'download': copy the archive back to `from_archive/` and byte-compare it with `to_archive/`.
+"""
+verify_mode = 'hash'
+
+if verify_mode not in ('hash', 'download'):
+    raise ValueError(f'Invalid verify_mode: {verify_mode}')
+
 
 """
 Experiment specific settings.
