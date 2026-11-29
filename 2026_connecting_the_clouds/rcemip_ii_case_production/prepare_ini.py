@@ -4,6 +4,7 @@ import argparse
 
 from microhhpy.io import read_ini, save_ini
 from definitions import experiments, env
+from expected_output import vars_xy, vars_xz, vars_dump_c
 
 """
 Parse cmd line arguments.
@@ -21,21 +22,9 @@ work_dir = os.path.abspath(os.path.join(env['work_dir'], exp['name']))
 """
 Settings. What output is saved when?
 """
-crosslist_xy = [
-        'rrsg_bot', 'thl_fluxbot', 'qt_fluxbot',
-        'lw_flux_dn', 'lw_flux_up', 'sw_flux_dn', 'sw_flux_up',
-        'sw_flux_dn_clear', 'sw_flux_up_clear', 'lw_flux_dn_clear', 'lw_flux_up_clear',
-        'qt_path', 'qsat_path', 'qlqi_path', 'qi_path',
-        't2m', 'u10m', 'v10m',
-        'thl', 'u', 'v', 'w500hpa']
-
-crosslist_xz = ['thl', 'qt', 'ql', 'qi', 'qr', 'qs', 'qg', 'u', 'w']
-
-dumplist_coarse = [
-        'u', 'v', 'w', 'thl', 'qt', 'ql', 'qi', 'qr', 'qs', 'qg', 'qlqi_mask',
-        'thl_tend', 'qt_tend', 'w_tend', 'thl_tend_lw', 'thl_tend_sw',
-        'qr_tend_sed', 'qsg_tend_sed', 'qtr_tend_frz', 'thl_tend_micro', 'qt_tend_micro',
-        'uthl', 'vthl', 'wthl', 'uqt', 'vqt', 'wqt', 'wqr', 'wql', 'wqi', 'uw', 'vw']
+crosslist_xy = list(vars_xy)
+crosslist_xz = list(vars_xz)
+dumplist_coarse = list(vars_dump_c)
 
 
 """

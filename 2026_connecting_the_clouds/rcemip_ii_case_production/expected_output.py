@@ -47,6 +47,7 @@ vars_dump_c = dict(
     qs             = '000',
     qg             = '000',
     qlqi_mask      = '000',
+    qlqi_top       = '000',
     thl_tend       = '000',
     qt_tend        = '000',
     w_tend         = '001',
