@@ -1,5 +1,10 @@
 # Production RCEMIP-II case
 
+## Code versions.
+
+Final scripts are commit `d1c70f0ce79ae7c52afce3bbc09b970ba3049ce7`
+MicroHH code is commit `ac322211687fc34d8f3c41f6b469f5a83c115aa5` (`develop_rcemipII`)
+
 ## Overview files / workflow:
 
 **Main settings:**
