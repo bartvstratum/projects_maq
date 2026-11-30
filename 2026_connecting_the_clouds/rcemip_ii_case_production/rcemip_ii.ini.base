@@ -50,7 +50,7 @@ ratio_y=None
 
 [diff]
 swdiff=smag2
-dnmax=0.25
+dnmax=0.3
 
 [dump]
 swdump=false

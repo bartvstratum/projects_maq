@@ -34,17 +34,17 @@ Parse command line arguments.
 """
 parser = argparse.ArgumentParser()
 parser.add_argument('--exp', required=True, help='Experiment name')
+parser.add_argument('--no_crm_init', action='store_true', help='Skip CRM 3D init fields (e.g. for warm starts)')
+parser.add_argument('--work_dir', default=env['work_dir'], help='Base work directory (default: `work_dir` from definitions.py)')
 args = parser.parse_args()
 
 
 """
 Global settings, same for all RCEMIP-II cases.
 """
-# G-point sets from Veerman (2024).
+# G-point sets from Veerman (2024):
 coef_sw = 'rrtmgp-gas-sw-g049-cf2.nc'
 coef_lw = 'rrtmgp-gas-lw-g056-cf2.nc'
-
-# Lustre striping settings -- tuned for LUMI.
 
 # Vertical grid.
 # 128, same as RCEMIP <15 km, more agressive stretching above.
@@ -58,7 +58,7 @@ Generate case input.
 """
 exp = experiments[args.exp]
 
-work_dir = os.path.join(env['work_dir'], exp['name'])
+work_dir = os.path.join(args.work_dir, exp['name'])
 
 if not os.path.exists(work_dir):
     os.makedirs(work_dir)
@@ -89,7 +89,7 @@ rcemip_ii_input(
         microhh_bin = env['microhh_bin'],
         float_type = float_type)
 
-if exp['sw_crm_init']:
+if exp['sw_crm_init'] and not args.no_crm_init:
     if env['crm_init_file'] is None:
         raise Exception('No `crm_init_file` set for this compute environment')
 
