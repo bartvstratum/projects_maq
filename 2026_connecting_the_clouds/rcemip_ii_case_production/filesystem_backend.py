@@ -18,6 +18,7 @@ class File_entry:
 
 class Backend(Protocol):
     def exists(self, path: Path) -> bool: ...
+    def make_dir(self, path: Path) -> None: ...
     def copy_tree(self, src: Path, dst: Path) -> None: ...
     def list_tree(self, path: Path) -> list[File_entry]: ...
     def remove_tree(self, path: Path) -> None: ...
@@ -31,6 +32,9 @@ class Backend(Protocol):
 class Local_backend(Backend):
     def exists(self, path: Path | str) -> bool:
         return Path(path).exists()
+
+    def make_dir(self, path: Path | str) -> None:
+        Path(path).mkdir(parents=True, exist_ok=True)
 
     def copy_tree(self, src: Path | str, dst: Path | str) -> None:
         shutil.copytree(Path(src), Path(dst))
@@ -93,6 +97,9 @@ class Rclone_backend(Backend):
             ['rclone', 'lsf', str(path)],
             capture_output=True, text=True)
         return result.returncode == 0 and result.stdout.strip() != ''
+
+    def make_dir(self, path: str) -> None:
+        subprocess.run(['rclone', 'mkdir', str(path)], check=True)
 
     def copy_tree(self, src: str, dst: str) -> None:
         subprocess.run(['rclone', 'copy', *self.copy_flags, str(src), str(dst)], check=True)

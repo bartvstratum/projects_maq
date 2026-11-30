@@ -78,6 +78,7 @@ if __name__ == '__main__':
         kinds.append('3d_c')
 
     backend = env['backend']()
+    backend.make_dir(archive_dir)
     archive_chunk(to_archive_chunk_dir, archive_chunk_dir, from_archive_chunk_dir, kinds, backend, copy_back)
 
     stats_file_time = args.start_time // 10**exp['iotimeprec']

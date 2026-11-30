@@ -85,11 +85,6 @@ exp_1 = dict(name = 'mw295dt2p5',  short_name = 'e1', mean_sst = 295, delta_sst 
 exp_2 = dict(name = 'mw300dt2p5',  short_name = 'e2', mean_sst = 300, delta_sst = 2.5, sw_crm_init = True)
 exp_3 = dict(name = 'mw300dt1p25', short_name = 'e3', mean_sst = 300, delta_sst = 1.25)
 
-# Note: wall clock limit LUMI = 2 days.
-# 800 m = ~4.9 SDPD = 9.8 d
-# 400 m = ~3.6 SDPD = 7.2 d
-# 200 m = ~1.4 SDPD = 2.8 d
-
 grid_800 = dict(
     res = 800,
     itot = 7680,
@@ -98,12 +93,14 @@ grid_800 = dict(
     npy = 16,
     coarse_ratio_x = 4,
     coarse_ratio_y = 4,
-    time_chunk = 1*24*3600,
-    #time_chunk = 5*24*3600,
+    time_chunk = 5*24*3600,
+    restart_freq = 5*24*3600,
+    post_cpus = 32,
+    post_mem = '64G',
     chunks_xy_c = dict(time=121, y=128, x=960),         # 59 MB/file, 2 files/var.
-    chunks_xy = dict(time=120, y=256, x=384),           # 47 MB/file, 40 files/var.
+    chunks_xy = dict(time=121, y=256, x=384),           # 47 MB/file, 40 files/var.
     chunks_xz = dict(time=121, z=128, x=768),           # 47 MB/file, 10 files/var.
-    chunks_dump_c = dict(time=120, z=128, y=32, x=24),  # 47 MB/file, 320 files/var.
+    chunks_dump_c = dict(time=121, z=128, y=32, x=24),  # 47 MB/file, 320 files/var.
     )
 
 grid_400 = dict(
@@ -115,10 +112,13 @@ grid_400 = dict(
     coarse_ratio_x = 8,
     coarse_ratio_y = 8,
     time_chunk = 5*24*3600,
+    restart_freq = 5*24*3600,
+    post_cpus = 32,
+    post_mem = '64G',
     chunks_xy_c = dict(time=121, y=128, x=960),         # 59 MB/file, 2 files/var.
-    chunks_xy = dict(time=120, y=256, x=384),           # 47 MB/file, 160 files/var.
+    chunks_xy = dict(time=121, y=256, x=384),           # 47 MB/file, 160 files/var.
     chunks_xz = dict(time=121, z=128, x=768),           # 47 MB/file, 20 files/var.
-    chunks_dump_c = dict(time=120, z=128, y=32, x=24),  # 47 MB/file, 320 files/var.
+    chunks_dump_c = dict(time=121, z=128, y=32, x=24),  # 47 MB/file, 320 files/var.
     )
 
 grid_200 = dict(
@@ -130,10 +130,13 @@ grid_200 = dict(
     coarse_ratio_x = 16,
     coarse_ratio_y = 16,
     time_chunk = 1*24*3600,
+    restart_freq = 1*24*3600,
+    post_cpus = 32,
+    post_mem = '64G',
     chunks_xy_c = dict(time=25, y=128, x=1920),         # 24 MB/file, 1 file/var.
-    chunks_xy = dict(time=24, y=512, x=1024),           # 50 MB/file, 120 files/var.
+    chunks_xy = dict(time=25, y=512, x=1024),           # 50 MB/file, 120 files/var.
     chunks_xz = dict(time=25, z=128, x=3840),           # 47 MB/file, 8 files/var.
-    chunks_dump_c = dict(time=24, z=128, y=64, x=64),   # 50 MB/file, 60 files/var.
+    chunks_dump_c = dict(time=25, z=128, y=64, x=64),   # 50 MB/file, 60 files/var.
     )
 
 # Base setup of all RCEMIP-II experiments, combined with perturbations above.
@@ -144,15 +147,12 @@ rcemip_ii_base = dict(
     ysize = 400_000,
     end_time = 150*24*3600,
     wc_time = '48:00:00',
-    post_cpus = 6,
-    post_mem = '12G',    # 2 GB/core * post_cpus: above this LUMI bills for memory.
     post_wc_time = '04:00:00',
     cleanup = True,
     start_xy_c = 0,
     start_xz = 0,
     start_dump_c = 125*24*3600,
     start_xy = 145*24*3600,
-    restart_freq = 1*24*3600,
     restart_archive = 25*24*3600,
     iotimeprec = 1,
     sw_crm_init = False,

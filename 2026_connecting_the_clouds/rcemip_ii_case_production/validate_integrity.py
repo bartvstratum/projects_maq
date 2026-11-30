@@ -89,9 +89,9 @@ def store_has_missing_chunks(store_path):
 def store_non_finite_count(store_path):
     ds = xr.open_zarr(store_path, consolidated=False)
     var_name = next(iter(ds.data_vars))
-    data = ds[var_name].values
+    data = ds[var_name].data
 
-    return int((~np.isfinite(data)).sum())
+    return int((~np.isfinite(data)).sum().compute())
 
 
 def check_no_missing_chunks(chunk_dir, kinds):

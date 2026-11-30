@@ -146,12 +146,12 @@ if __name__ == '__main__':
     parser.add_argument('--sample_time', type=int, default=3600)
     args = parser.parse_args()
 
-    n_workers = 6
     threads_per_worker = 1
 
     compressor = BloscCodec(cname='lz4', clevel=1, shuffle='shuffle')
 
     exp = experiments[args.exp]
+    n_workers = exp['post_cpus']
 
     first_time = args.start_time if args.start_time == 0 else args.start_time + args.sample_time
     times = np.arange(first_time, args.end_time + 1, args.sample_time)
