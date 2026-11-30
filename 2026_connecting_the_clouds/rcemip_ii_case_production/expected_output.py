@@ -13,14 +13,12 @@ vars_xy = dict(
     qt_path           = ('000', None),
     qsat_path         = ('000', None),
     qlqi_path         = ('000', None),
-    qlqi_top          = ('000', None),
     qi_path           = ('000', None),
-    t2m               = ('000', None),
+    qlqi_base         = ('000', None),
+    qlqi_top          = ('000', None),
     u10m              = ('100', None),
     v10m              = ('010', None),
     thl               = ('000', (0,)),
-    u                 = ('100', (0,)),
-    v                 = ('010', (0,)),
     w500hpa           = ('000', None),
 )
 
