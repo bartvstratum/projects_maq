@@ -228,7 +228,7 @@ def rcemip_ii_input(
     """
     Vetical profiles on radiation grid.
     """
-    z_top = 70.e3
+    z_top = 69.e3
     dz = 500.
     z_lay  = np.arange(dz/2, z_top, dz)
     z_lev = np.arange(0, z_top-dz/2, dz)
